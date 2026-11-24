@@ -30,6 +30,10 @@ export type ServiceDto = {
   updatedAt: string
   isTrending?: boolean
   order?: number
+  /** Overall rating 1.0–5.0 (Decimal → arrives as a string); null = hidden */
+  rating?: number | string | null
+  /** Total number of ratings */
+  ratingCount?: number
 }
 
 // for post order form

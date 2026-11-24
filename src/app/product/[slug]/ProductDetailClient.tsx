@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import { useLanguage } from '@/context/LanguageContext'
+import { RatingStars } from '@/components/RatingStars'
 import { siteConfig } from '@/config/siteConfig'
 import type { ServicePlanDto } from '@/services/servicePlanService'
 import type { ServiceDetailDto } from '@/lib/catalog'
@@ -301,6 +302,7 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
                 {shortDescription}
               </p>
             )}
+            <RatingStars rating={service.rating} count={service.ratingCount} size="md" className="mt-2" />
           </div>
 
           {outOfStock && (

@@ -73,8 +73,8 @@ export const siteConfig = {
 
   /** Credit line in footer */
   technologyPartner: {
-    name: 'NodeCraft',
-    url: 'https://node-craft-sekhar.vercel.app/',
+    name: 'services.digitalaccessda.com',
+    url: 'https://services.digitalaccessda.com/',
   },
 
   footerPaymentMethods: [

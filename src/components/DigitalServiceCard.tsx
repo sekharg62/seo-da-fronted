@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import type { ServiceDto } from '@/services/homeApiService'
 import { useLanguage } from '@/context/LanguageContext'
+import { RatingStars } from '@/components/RatingStars'
 import { productHref } from '@/lib/productUrl'
 import { getServiceIconMeta } from '@/lib/digitalServices'
 import { optimizedImage } from '@/lib/imageUrl'
@@ -104,6 +105,7 @@ export function DigitalServiceCard({ service }: Props) {
           {shortDesc ? (
             <p className="mt-1 line-clamp-2 text-xs text-gray-500 dark:text-neutral-400">{shortDesc}</p>
           ) : null}
+          <RatingStars rating={service.rating} count={service.ratingCount} className="mt-1.5" />
         </div>
 
         <div className="flex flex-col gap-2 pt-1">

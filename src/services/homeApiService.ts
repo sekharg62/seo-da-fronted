@@ -36,6 +36,10 @@ export type ServiceDto = {
   updatedAt: string
   isTrending?: boolean
   order?: number
+  /** Overall rating 1.0–5.0 (Decimal → arrives as a string); null = hidden */
+  rating?: number | string | null
+  /** Total number of ratings */
+  ratingCount?: number
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '';
