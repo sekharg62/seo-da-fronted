@@ -312,7 +312,7 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
           )}
 
           {/* Price */}
-          <div className="rounded-2xl border border-gray-200 bg-slate-50 p-4 dark:border-neutral-800 dark:bg-[#0f0f0f]">
+          <div>
             {selectedPlan && unitPrice > 0 ? (
               <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
                 <span className="text-3xl font-bold tracking-tight text-amber-700 dark:text-amber-400 sm:text-4xl">
