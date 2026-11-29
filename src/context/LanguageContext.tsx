@@ -65,10 +65,6 @@ const translations = {
     homeStatCustomersStatus: 'Trusted',
     homeStatUpdatesLabel: 'Live updates',
     homeStatUpdatesBadge: 'Now',
-    homeStatTicker1: 'Order confirmed',
-    homeStatTicker2: 'Payment verified',
-    homeStatTicker3: 'Access delivered',
-    homeStatTicker4: 'Invoice & bill provided',
     homeServicesTitle: 'Services we provide',
     homeServicesBody:
       'From family shared accounts to reseller management, DigitalAccess DA is your partner for keeping everything on a single platform.',
@@ -253,10 +249,6 @@ const translations = {
     homeStatCustomersStatus: 'বিশ্বস্ত',
     homeStatUpdatesLabel: 'লাইভ আপডেট',
     homeStatUpdatesBadge: 'এখন',
-    homeStatTicker1: 'অর্ডার কনফার্ম',
-    homeStatTicker2: 'পেমেন্ট ভেরিফাই',
-    homeStatTicker3: 'অ্যাক্সেস ডেলিভারি',
-    homeStatTicker4: 'ইনভয়েস ও বিল প্রদান',
     homeServicesTitle: 'আমরা যেসব সার্ভিস প্রদান করি',
     homeServicesBody:
       'ফ্যামিলি শেয়ার্ড একাউন্ট থেকে শুরু করে রিসেলার ম্যানেজমেন্ট — সবকিছু এক প্ল্যাটফর্মে রাখতে DigitalAccess DA আপনার সঙ্গী।',

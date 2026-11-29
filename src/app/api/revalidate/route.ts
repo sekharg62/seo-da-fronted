@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server'
  *   POST /api/revalidate   header: x-revalidate-secret: <REVALIDATE_SECRET>
  *   body: { "tags": ["services", "blogs", "service:chatgpt-plus"] }
  */
-const ALLOWED_TAG = /^(services|blogs|service:[a-z0-9-]{1,120})$/
+const ALLOWED_TAG = /^(services|blogs|live-events|service:[a-z0-9-]{1,120})$/
 
 function isAuthorized(provided: string | null): boolean {
   const secret = process.env.REVALIDATE_SECRET

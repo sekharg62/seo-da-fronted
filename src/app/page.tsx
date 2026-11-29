@@ -6,7 +6,7 @@ import { HomeBlog } from "@/components/home/HomeBlog";
 import { HomeFaq } from "@/components/home/HomeFaq";
 import { HomeContact } from "@/components/home/HomeContact";
 import { HomeFeedback } from "@/components/home/HomeFeedback";
-import { getBlogs, getTrendingServices } from "@/lib/catalog";
+import { getBlogs, getLiveEvents, getTrendingServices } from "@/lib/catalog";
 
 export const revalidate = 300;
 
@@ -16,15 +16,17 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [trending, blogs] = await Promise.all([
+  const [trending, blogs, liveEvents] = await Promise.all([
     getTrendingServices().catch(() => undefined),
     getBlogs().catch(() => undefined),
+    // undefined (API down) → the hero falls back to its built-in items
+    getLiveEvents().catch(() => undefined),
   ]);
   return (
     <div className="flex flex-col min-h-screen">
       {/* The layout already provides <main>; a second one is invalid HTML */}
       <div className="flex-grow">
-        <HomeHero />
+        <HomeHero liveEvents={liveEvents} />
         <HomeShop initialServices={trending} />
         <HomeServices />
         <HomeBlog initialBlogs={blogs} />

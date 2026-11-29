@@ -63,6 +63,18 @@ export const getCategories = cache(async (): Promise<CategoryDto[]> => {
 })
 
 /** Blog list, cached in the Next.js Data Cache; purged by the backend via the `blogs` tag. */
+/** One chip in the hero "Live updates" ticker (managed in admin → Live updates). */
+export type LiveEventDto = { id: number; engText: string; benText: string }
+
+/** Hero ticker items, in display order. Purged by the backend via the `live-events` tag. */
+export const getLiveEvents = cache(async (): Promise<LiveEventDto[]> => {
+  const res = await fetch(`${apiBaseUrl()}/api/public/live-events`, {
+    next: { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ['live-events'] },
+  })
+  if (!res.ok) throw new Error(`Failed to load live events: ${res.status}`)
+  return res.json()
+})
+
 export const getBlogs = cache(async (): Promise<BlogDto[]> => {
   const res = await fetch(`${apiBaseUrl()}/api/blogs`, {
     next: { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ['blogs'] },

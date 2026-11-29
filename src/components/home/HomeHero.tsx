@@ -7,6 +7,7 @@ import { ArrowRight, Headphones, Sparkles, Wallet } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { HomeHeroBackground } from './HomeHeroBackground'
 import { HomeHeroStats } from './HomeHeroStats'
+import type { LiveEventDto } from '@/lib/catalog'
 
 /** Rotating hero highlight lines — typed char-by-char with slide-in. */
 const HERO_HIGHLIGHT_PHRASES = ['Netflix, CapCut, Grok', 'Canva, Gemini, VPN'] as const
@@ -101,7 +102,7 @@ function HeroTitleHighlightRow() {
   )
 }
 
-export function HomeHero() {
+export function HomeHero({ liveEvents }: { liveEvents?: LiveEventDto[] }) {
   const { t } = useLanguage()
 
   return (
@@ -175,7 +176,7 @@ export function HomeHero() {
           </div>
         </div>
 
-        <HomeHeroStats />
+        <HomeHeroStats liveEvents={liveEvents} />
 
         <div
           className="col-span-full mt-2 h-px max-w-md justify-self-center bg-gradient-to-r from-transparent via-amber-400/35 to-transparent dark:via-amber-500/25 md:mt-4 md:max-w-lg"

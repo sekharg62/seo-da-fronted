@@ -2,44 +2,10 @@
 
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useEffect, useRef, useState } from 'react'
-import {
-  BadgeCheck,
-  CheckCircle2,
-  LayoutGrid,
-  Package,
-  Receipt,
-  Rocket,
-  ShoppingBag,
-  Users,
-} from 'lucide-react'
+import { LayoutGrid, Package, ShoppingBag, Users } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
-
-const TICKER_CHIPS = [
-  {
-    labelKey: 'homeStatTicker1' as const,
-    Icon: CheckCircle2,
-    chipClass:
-      'bg-amber-500/15 text-amber-900 ring-amber-500/30 dark:bg-amber-500/20 dark:text-amber-50 dark:ring-amber-400/35',
-  },
-  {
-    labelKey: 'homeStatTicker2' as const,
-    Icon: BadgeCheck,
-    chipClass:
-      'bg-orange-500/15 text-orange-900 ring-orange-500/30 dark:bg-orange-500/20 dark:text-orange-50 dark:ring-orange-400/35',
-  },
-  {
-    labelKey: 'homeStatTicker3' as const,
-    Icon: Rocket,
-    chipClass:
-      'bg-violet-500/15 text-violet-900 ring-violet-500/30 dark:bg-violet-500/20 dark:text-violet-50 dark:ring-violet-400/35',
-  },
-  {
-    labelKey: 'homeStatTicker4' as const,
-    Icon: Receipt,
-    chipClass:
-      'bg-amber-500/15 text-amber-950 ring-amber-500/30 dark:bg-amber-500/20 dark:text-amber-50 dark:ring-amber-400/35',
-  },
-] as const
+import type { LiveEventDto } from '@/lib/catalog'
+import { HomeLiveTicker } from './HomeLiveTicker'
 
 const STATS = [
   {
@@ -159,8 +125,7 @@ function StatCell({
   )
 }
 
-export function HomeHeroStats() {
-  const { t } = useLanguage()
+export function HomeHeroStats({ liveEvents }: { liveEvents?: LiveEventDto[] }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
 
@@ -192,51 +157,9 @@ export function HomeHeroStats() {
           ))}
         </div>
 
-        <div className="mt-2 min-w-0 rounded-lg border border-gray-200/70 bg-slate-50/70 p-2.5 dark:border-neutral-700/70 dark:bg-[#0f0f0f] sm:mt-3 sm:rounded-xl sm:p-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-500 dark:text-neutral-400 sm:text-[11px]">
-              {t('homeStatUpdatesLabel')}
-            </p>
-            <span className="inline-flex w-fit shrink-0 items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300 sm:px-2 sm:py-1 sm:text-[11px]">
-              {t('homeStatUpdatesBadge')}
-            </span>
-          </div>
-
-          <div className="mt-2 min-w-0 overflow-hidden py-0.5">
-            <div
-              className="da-home-stats-marquee inline-flex items-center gap-2 whitespace-nowrap sm:gap-3"
-              aria-hidden
-            >
-              {[0, 1].map((dup) => (
-                <div key={dup} className="inline-flex items-center gap-2 pr-1 sm:gap-3 sm:pr-2">
-                  {TICKER_CHIPS.map(({ labelKey, Icon, chipClass }) => (
-                    <span
-                      key={`${dup}-${labelKey}`}
-                      className={`inline-flex max-w-[9.5rem] shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold shadow-sm ring-1 backdrop-blur-sm sm:max-w-none sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px] ${chipClass}`}
-                    >
-                      <Icon className="h-3 w-3 shrink-0 opacity-95 sm:h-3.5 sm:w-3.5" />
-                      <span className="truncate">{t(labelKey)}</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <HomeLiveTicker events={liveEvents} />
       </div>
 
-      <style>{`
-        .da-home-stats-marquee {
-          animation: da-home-stats-marquee 14s linear infinite;
-        }
-        @keyframes da-home-stats-marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .da-home-stats-marquee { animation: none !important; }
-        }
-      `}</style>
     </div>
   )
 }
