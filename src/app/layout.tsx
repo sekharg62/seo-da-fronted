@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/config/siteConfig";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { DM_Sans, Anek_Bangla } from "next/font/google";
 import Script from "next/script";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -13,18 +12,6 @@ import { FloatingContactWidget } from "@/components/FloatingContactWidget";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { CartDrawer } from "@/components/CartDrawer";
 import "./globals.css";
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const anekBangla = Anek_Bangla({
-  variable: "--font-anek-bangla",
-  subsets: ["bengali", "latin"],
-  display: "swap",
-});
 
 const SITE_URL = getSiteUrl();
 const SITE_NAME = siteConfig.websiteName;
@@ -158,7 +145,7 @@ export default function RootLayout({
   return (
     <html
       lang="bn"
-      className={`${dmSans.variable} ${anekBangla.variable} font-sans h-full antialiased`}
+      className="font-sans h-full antialiased"
       suppressHydrationWarning
     >
       <head>

@@ -134,7 +134,7 @@ export function NavbarSearch({ placeholder }: { placeholder: string }) {
   return (
     <div ref={containerRef} className="relative w-full min-w-0 md:flex-1 lg:ml-auto lg:max-w-xs xl:max-w-sm">
       <Search
-        className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-neutral-500"
+        className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-neutral-500"
         aria-hidden
       />
       <input
@@ -162,29 +162,23 @@ export function NavbarSearch({ placeholder }: { placeholder: string }) {
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full rounded-xl border border-gray-200/90 bg-slate-50/90 py-2.5 pl-10 pr-16 text-sm text-gray-900 outline-none transition placeholder:text-slate-400 focus:border-amber-400/60 focus:bg-white focus:ring-4 focus:ring-amber-500/10 dark:border-neutral-700/90 dark:bg-[#0f0f0f] dark:text-amber-50 dark:placeholder:text-neutral-500 dark:focus:border-amber-500/40 dark:focus:bg-neutral-950 dark:focus:ring-amber-400/15 [&::-webkit-search-cancel-button]:appearance-none"
+        className="w-full rounded-full border border-gray-200/90 bg-slate-50/90 py-2.5 pl-11 pr-10 text-sm text-gray-900 outline-none transition placeholder:text-slate-400 focus:border-amber-400/60 focus:bg-white focus:ring-4 focus:ring-amber-500/10 dark:border-neutral-700/90 dark:bg-[#0f0f0f] dark:text-amber-50 dark:placeholder:text-neutral-500 dark:focus:border-amber-500/40 dark:focus:bg-neutral-950 dark:focus:ring-amber-400/15 [&::-webkit-search-cancel-button]:appearance-none"
       />
 
-      <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
-        {query ? (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('')
-              setActiveIndex(-1)
-              inputRef.current?.focus()
-            }}
-            aria-label={t('navClearSearch')}
-            className="rounded-md p-1 text-slate-400 transition hover:bg-gray-200 hover:text-slate-700 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        ) : (
-          <kbd className="hidden rounded-md border border-slate-300 bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium text-slate-400 dark:border-neutral-700 dark:bg-[#0f0f0f] lg:inline-block">
-            /
-          </kbd>
-        )}
-      </div>
+      {query && (
+        <button
+          type="button"
+          onClick={() => {
+            setQuery('')
+            setActiveIndex(-1)
+            inputRef.current?.focus()
+          }}
+          aria-label={t('navClearSearch')}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-gray-200 hover:text-slate-700 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
 
       {showPanel && (
         <div className="absolute left-0 right-0 top-full z-40 mt-2 lg:left-auto lg:w-[26rem] overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-xl shadow-gray-900/10 dark:border-neutral-800 dark:bg-[#0f0f0f] dark:shadow-black/40">

@@ -11,7 +11,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-dm-sans), var(--font-anek-bangla);
 }
 
 .dark {
@@ -22,7 +21,6 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* react-phone-input-2 theme bridge (light/dark) */
@@ -199,15 +197,6 @@ body {
 .dark .da-phone-input .form-control.da-phone-input__control:focus {
   border-color: rgb(245 158 11); /* amber-500 */
   box-shadow: 0 0 0 1px rgb(245 158 11);
-}
-
-/* Per-language UI fonts (classes set on <html> by index.html script + LanguageProvider) */
-html.lang-en {
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-}
-
-html.lang-bn {
-  --font-sans: var(--font-anek-bangla), var(--font-dm-sans), 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 /* Home hero: animated mesh + texture (respect reduced motion) */
