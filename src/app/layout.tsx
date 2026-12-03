@@ -154,6 +154,13 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd() }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
 
+        {/* Google AdSense — plain tag in the server HTML (not next/script) so Google's crawler sees it without running JS */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1023021696710879"
+          crossOrigin="anonymous"
+        />
+
         {/* Google Tag Manager */}
         <Script
           id="google-tag-manager"
