@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { BookOpen } from 'lucide-react'
 import type { BlogDto } from '@/services/homeApiService'
 import { getBlogs } from '@/lib/catalog'
+import { AdSlot } from '@/components/AdSlot'
 import { BlogCard } from '@/components/BlogCard'
 import { Breadcrumb } from '@/components/Breadcrumb'
 
@@ -67,6 +68,8 @@ export default async function BlogListPage() {
           ))}
         </div>
       )}
+
+      {blogs.length > 0 && <AdSlot name="blogListBottom" variant="banner" />}
     </div>
   )
 }

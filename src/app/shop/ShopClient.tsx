@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState } from 'react'
+import { AdSlot } from '@/components/AdSlot'
 import { useLanguage } from '@/context/LanguageContext'
 import { DigitalServiceCard } from '@/components/DigitalServiceCard'
 import type { ServiceDto } from '@/services/homeApiService'
@@ -86,6 +87,8 @@ export default function ShopClient({ services, categories, error = null }: Props
               ))}
             </div>
           )}
+
+          {!error && filteredServices.length > 0 && <AdSlot name="shopBottom" variant="banner" />}
     </div>
   )
 }

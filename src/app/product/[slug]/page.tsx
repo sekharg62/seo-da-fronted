@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { siteConfig } from '@/config/siteConfig'
+import { AdSlot } from '@/components/AdSlot'
 import { getSiteUrl } from '@/lib/siteUrl'
 import { getActiveServices, getServiceDetail, type ServiceDetailDto } from '@/lib/catalog'
 import ProductDetailClient from './ProductDetailClient'
@@ -128,6 +129,9 @@ export default async function ProductPage({ params }: Params) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLd(service) }} />
       {/* key resets plan/qty state when navigating between products */}
       <ProductDetailClient key={service.id} service={service} detailsHtml={toSafeHtml(serviceDetails(service))} />
+      <div className="mx-auto w-full max-w-[96rem] px-4 sm:px-6">
+        <AdSlot name="productBottom" variant="banner" />
+      </div>
       <RelatedProducts services={related} />
     </>
   )

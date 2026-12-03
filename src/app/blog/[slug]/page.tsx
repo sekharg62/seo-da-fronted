@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, FileText } from 'lucide-react'
 import type { BlogDto } from '@/services/homeApiService'
 import { getBlogBySlug as loadBlog, getBlogs } from '@/lib/catalog'
+import { AdSlot } from '@/components/AdSlot'
 import { RichText } from '@/components/RichText'
 import { toPlainText } from '@/lib/richTextPlain'
 import { Breadcrumb } from '@/components/Breadcrumb'
@@ -170,6 +171,8 @@ export default async function BlogDetailPage({
           <RichText value={blog.description} className="text-sm text-gray-700 dark:text-neutral-200 md:text-base" />
         </div>
       </article>
+
+      <AdSlot name="blogPostEnd" variant="inArticle" />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { HomeBlog } from "@/components/home/HomeBlog";
 import { HomeFaq } from "@/components/home/HomeFaq";
 import { HomeContact } from "@/components/home/HomeContact";
 import { HomeFeedback } from "@/components/home/HomeFeedback";
+import { AdSlot } from "@/components/AdSlot";
 import { getBlogs, getLiveEvents, getTrendingServices } from "@/lib/catalog";
 
 export const revalidate = 300;
@@ -30,6 +31,9 @@ export default async function Home() {
         <HomeShop initialServices={trending} />
         <HomeServices />
         <HomeBlog initialBlogs={blogs} />
+        <div className="bg-white px-4 dark:bg-black sm:px-6">
+          <AdSlot name="homeMid" variant="banner" />
+        </div>
         <HomeFaq />
         <HomeFeedback />
         <HomeContact />

@@ -157,7 +157,7 @@ export default function RootLayout({
         {/* Google AdSense — plain tag in the server HTML (not next/script) so Google's crawler sees it without running JS */}
         <script
           async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1023021696710879"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.ads.client}`}
           crossOrigin="anonymous"
         />
 

@@ -24,6 +24,28 @@ export const siteConfig = {
     /** WhatsApp: digits only with country code, no + (for https://wa.me/…) */
     whatsappDigits: '8801521585818',
   },
+  /**
+   * Google AdSense. `client` is the publisher ID (also in the <head> script and public/ads.txt).
+   * Each key in `slots` is an ad unit created in AdSense (Ads → By ad unit → Display ads): paste its
+   * numeric "data-ad-slot" ID here. A slot with an empty ID renders NOTHING in production, so
+   * there are no blank holes before the units exist. Set `enabled: false` to switch every slot off.
+   */
+  ads: {
+    enabled: true,
+    client: 'ca-pub-1023021696710879',
+    slots: {
+      /** Home page, between the blog and FAQ sections (banner) */
+      homeMid: '',
+      /** Shop page, below the product grid (banner) */
+      shopBottom: '',
+      /** Product page, below the details, above "You may also like" (banner) */
+      productBottom: '',
+      /** Blog list, below the posts (banner) */
+      blogListBottom: '',
+      /** Blog post, after the article (in-article) */
+      blogPostEnd: '',
+    },
+  },
   /** Printable bill / receipt header (ConfirmOrder) */
   billing: {
     tagline: 'Premium Digital Subscriptions',
