@@ -12,6 +12,11 @@ const STORAGE_KEY = 'digitalaccess.cart'
 
 export type CartItem = {
   serviceId: string
+  /** One cart line per product + duration + device + account type (absent on older saved carts) */
+  lineId?: string
+  /** Chosen plan duration and device (absent on older saved carts) */
+  months?: number
+  deviceType?: string
   nameEn: string
   nameBn: string
   /** product image (absent for items saved before images were stored) */
@@ -32,9 +37,9 @@ export type CartItem = {
 type CartContextValue = {
   items: CartItem[]
   addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }, options?: { openDrawer?: boolean }) => void
-  updateQuantity: (serviceId: string, quantity: number) => void
-  updatePriceType: (serviceId: string, priceType: 'shared' | 'personal') => void
-  removeItem: (serviceId: string) => void
+  /** `key` = cartLineKey(item) */
+  updateQuantity: (key: string, quantity: number) => void
+  removeItem: (key: string) => void
   totalItems: number
   totalAmount: number
   drawerOpen: boolean
@@ -44,6 +49,11 @@ type CartContextValue = {
 }
 
 const CartContext = createContext<CartContextValue | undefined>(undefined)
+
+/** Identity of a cart line (older saved carts have one line per product). */
+export function cartLineKey(item: Pick<CartItem, 'lineId' | 'serviceId'>): string {
+  return item.lineId ?? item.serviceId
+}
 
 function loadCart(): CartItem[] {
   if (typeof window === 'undefined') return []
@@ -86,12 +96,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     options: { openDrawer?: boolean } = {},
   ) {
     const quantity = Math.max(1, input.quantity ?? 1)
+    const key = cartLineKey(input)
     setItems((prev) => {
-      const existing = prev.find((i) => i.serviceId === input.serviceId)
+      const existing = prev.find((i) => cartLineKey(i) === key)
       if (existing) {
-        // Merge quantity and refresh product details (price/plan/image may have changed)
+        // Same product + plan: merge quantity and refresh details (price/image may have changed)
         return prev.map((i) =>
-          i.serviceId === input.serviceId
+          cartLineKey(i) === key
             ? { ...i, ...input, quantity: i.quantity + quantity }
             : i,
         )
@@ -101,38 +112,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (options.openDrawer !== false) setDrawerOpen(true)
   }
 
-  function updateQuantity(serviceId: string, quantity: number) {
+  function updateQuantity(key: string, quantity: number) {
     if (quantity < 1) {
-      removeItem(serviceId)
+      removeItem(key)
       return
     }
     setItems((prev) =>
       prev.map((i) =>
-        i.serviceId === serviceId ? { ...i, quantity } : i,
+        cartLineKey(i) === key ? { ...i, quantity } : i,
       ),
     )
   }
 
-  function removeItem(serviceId: string) {
-    setItems((prev) => prev.filter((i) => i.serviceId !== serviceId))
-  }
-
-  function updatePriceType(serviceId: string, priceType: 'shared' | 'personal') {
-    setItems((prev) =>
-      prev.map((i) => {
-        if (i.serviceId !== serviceId) return i
-        const shared = i.sharedPrice ?? i.offerPrice
-        const personal = i.personalPrice ?? i.offerPrice
-        const nextOffer = priceType === 'personal' ? personal : shared
-        return {
-          ...i,
-          priceType,
-          sharedPrice: shared,
-          personalPrice: personal,
-          offerPrice: nextOffer,
-        }
-      }),
-    )
+  function removeItem(key: string) {
+    setItems((prev) => prev.filter((i) => cartLineKey(i) !== key))
   }
 
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0)
@@ -147,7 +140,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         items,
         addItem,
         updateQuantity,
-        updatePriceType,
         removeItem,
         totalItems,
         totalAmount,

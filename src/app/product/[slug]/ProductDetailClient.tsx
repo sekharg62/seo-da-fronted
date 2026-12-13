@@ -40,6 +40,8 @@ const TEXT = {
     perMonth: '/month',
     for: 'for',
     accountType: 'Account type',
+    device: 'Device',
+    from: 'from',
     shared: 'Shared',
     personal: 'Personal',
     sharedHint: 'Used with other members · lowest price',
@@ -82,6 +84,8 @@ const TEXT = {
     perMonth: '/মাস',
     for: '',
     accountType: 'অ্যাকাউন্টের ধরন',
+    device: 'ডিভাইস',
+    from: 'শুরু',
     shared: 'শেয়ার্ড',
     personal: 'পার্সোনাল',
     sharedHint: 'অন্যদের সাথে ব্যবহার · সবচেয়ে কম দাম',
@@ -125,6 +129,8 @@ function priceOf(plan: ServicePlanDto, type: AccountType): number {
   return Number.isFinite(n) && n > 0 ? n : 0
 }
 
+const deviceKey = (d: string | undefined) => (d ?? '').trim().toLowerCase()
+
 function fmt(n: number): string {
   return `${CURRENCY}${Math.round(n).toLocaleString('en-US')}`
 }
@@ -145,12 +151,26 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
     () => (['shared', 'personal'] as const).filter((t) => plans.some((p) => priceOf(p, t) > 0)),
     [plans],
   )
+  /** Device names in the order they were first added in admin ([] = no device choice). */
+  const devices = useMemo(() => {
+    const seen = new Map<string, string>()
+    for (const p of [...service.servicePlans].sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''))) {
+      const name = (p.deviceType ?? '').trim()
+      if (name && !seen.has(deviceKey(name))) seen.set(deviceKey(name), name)
+    }
+    return [...seen.values()]
+  }, [service.servicePlans])
+  const plansFor = (device: string) => (devices.length ? plans.filter((p) => deviceKey(p.deviceType) === deviceKey(device)) : plans)
+  /** Preferred plan in a device: same duration if priced, else 1 month, else the shortest priced one. */
+  const pickPlan = (device: string, type: AccountType, months?: number) => {
+    const list = plansFor(device).filter((p) => priceOf(p, type) > 0)
+    return list.find((p) => p.months === months) ?? list.find((p) => p.months === 1) ?? list[0] ?? null
+  }
 
   const [accountType, setAccountType] = useState<AccountType>(() => accountTypes[0] ?? 'shared')
-  const [planId, setPlanId] = useState<string | null>(() => {
-    const first = plans.find((p) => priceOf(p, accountTypes[0] ?? 'shared') > 0)
-    return (plans.find((p) => p.months === 1 && priceOf(p, accountTypes[0] ?? 'shared') > 0) ?? first)?.id ?? null
-  })
+  const [device, setDevice] = useState<string>(() => devices.find((d) => pickPlan(d, accountTypes[0] ?? 'shared')) ?? devices[0] ?? '')
+  const [planId, setPlanId] = useState<string | null>(() => pickPlan(device, accountTypes[0] ?? 'shared')?.id ?? null)
+  const devicePlans = plansFor(device)
   const [qty, setQty] = useState(1)
   const [justAdded, setJustAdded] = useState(false)
 
@@ -159,9 +179,10 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
 
   /** Highest per-month rate for this account type (normally the 1-month plan) — baseline for "Save x%". */
   const basePerMonth = useMemo(() => {
-    const rates = plans.filter((p) => priceOf(p, accountType) > 0).map((p) => priceOf(p, accountType) / p.months)
+    const rates = devicePlans.filter((p) => priceOf(p, accountType) > 0).map((p) => priceOf(p, accountType) / p.months)
     return rates.length ? Math.max(...rates) : 0
-  }, [plans, accountType])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- devicePlans is derived from plans + device
+  }, [plans, device, accountType])
 
   function savingsPercent(plan: ServicePlanDto): number {
     const price = priceOf(plan, accountType)
@@ -177,24 +198,55 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
   function chooseType(type: AccountType) {
     setAccountType(type)
     if (selectedPlan && priceOf(selectedPlan, type) > 0) return
-    const fallback = plans.find((p) => p.months === 1 && priceOf(p, type) > 0) ?? plans.find((p) => priceOf(p, type) > 0)
-    setPlanId(fallback?.id ?? null)
+    // Not sold for this device: keep the device if possible, otherwise move to one that sells this type
+    const here = pickPlan(device, type, selectedPlan?.months)
+    if (here || !devices.length) {
+      setPlanId(here?.id ?? null)
+      return
+    }
+    const other = devices.find((d) => pickPlan(d, type))
+    if (other) {
+      setDevice(other)
+      setPlanId(pickPlan(other, type, selectedPlan?.months)?.id ?? null)
+    }
   }
 
+  function chooseDevice(next: string) {
+    setDevice(next)
+    let type = accountType
+    let plan = pickPlan(next, type, selectedPlan?.months)
+    if (!plan) {
+      const otherType = accountTypes.find((t) => t !== type && pickPlan(next, t))
+      if (otherType) {
+        type = otherType
+        setAccountType(otherType)
+        plan = pickPlan(next, otherType, selectedPlan?.months)
+      }
+    }
+    setPlanId(plan?.id ?? null)
+  }
+
+  const deviceName = devices.length ? device : ''
   const planText = selectedPlan
-    ? `${durationLabel(selectedPlan.months)} · ${accountType === 'personal' ? TEXT.en.personal : TEXT.en.shared}`
+    ? [deviceName, durationLabel(selectedPlan.months), accountType === 'personal' ? TEXT.en.personal : TEXT.en.shared].filter(Boolean).join(' · ')
     : ''
 
   function buildCartItem() {
     if (!selectedPlan || outOfStock || unitPrice <= 0) return null
     // Duration goes into the name so it is visible in the cart AND recorded on the order.
+    // Device (when the product has device prices) goes into the name too.
     const months = selectedPlan.months
+    const devicePart = deviceName ? ` — ${deviceName}` : ''
     return {
       serviceId: service.id,
+      // One cart line per product + duration + device + account type
+      lineId: [service.id, months, deviceKey(deviceName), accountType].join('|'),
+      months,
+      deviceType: deviceName,
       slug: service.slug,
       imgUrl: service.imgUrl ?? null,
-      nameEn: `${service.name} — ${months} ${months === 1 ? 'Month' : 'Months'}`,
-      nameBn: `${service.name} — ${months} মাস`,
+      nameEn: `${service.name}${devicePart} — ${months} ${months === 1 ? 'Month' : 'Months'}`,
+      nameBn: `${service.name}${devicePart} — ${months} মাস`,
       offerPrice: unitPrice,
       sharedPrice: priceOf(selectedPlan, 'shared'),
       personalPrice: priceOf(selectedPlan, 'personal'),
@@ -383,12 +435,45 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
             </fieldset>
           )}
 
+          {/* Device (only when prices differ by device) */}
+          {devices.length > 0 && (
+            <fieldset disabled={outOfStock}>
+              <legend className="mb-2 text-sm font-semibold text-slate-800 dark:text-neutral-200">{tx.device}</legend>
+              <div className="flex flex-wrap gap-2">
+                {devices.map((d) => {
+                  const active = deviceKey(d) === deviceKey(device)
+                  const prices = plansFor(d).map((p) => priceOf(p, accountType)).filter((n) => n > 0)
+                  const sellsAny = accountTypes.some((t) => plansFor(d).some((p) => priceOf(p, t) > 0))
+                  return (
+                    <button
+                      key={deviceKey(d)}
+                      type="button"
+                      disabled={!sellsAny}
+                      onClick={() => chooseDevice(d)}
+                      aria-pressed={active}
+                      className={`rounded-xl border px-4 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50 ${
+                        active
+                          ? 'border-amber-500 bg-amber-500/10 ring-1 ring-amber-500'
+                          : 'border-gray-200 hover:border-amber-400 dark:border-neutral-700'
+                      }`}
+                    >
+                      <span className="block text-sm font-semibold text-gray-900 dark:text-neutral-100">{d}</span>
+                      <span className={`block text-xs ${active ? 'text-amber-700 dark:text-amber-300' : 'text-gray-500 dark:text-neutral-400'}`}>
+                        {prices.length ? `${tx.from} ${fmt(Math.min(...prices))}` : tx.notAvailable}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+          )}
+
           {/* Duration */}
-          {plans.length > 0 && (
+          {devicePlans.length > 0 && (
             <fieldset disabled={outOfStock}>
               <legend className="mb-2 text-sm font-semibold text-slate-800 dark:text-neutral-200">{tx.duration}</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {plans.map((plan) => {
+                {devicePlans.map((plan) => {
                   const price = priceOf(plan, accountType)
                   const available = price > 0
                   const active = plan.id === planId

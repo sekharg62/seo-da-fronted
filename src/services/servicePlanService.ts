@@ -2,8 +2,10 @@ export type ServicePlanDto = {
   id: string
   serviceId: string
   months: number
-  sharedPrice: number | string
-  personalPrice: number | string
+  /** Free text set in admin, e.g. "Mobile", "PC", "TV"; "" = no device choice */
+  deviceType?: string
+  sharedPrice: number | string | null
+  personalPrice: number | string | null
   createdAt: string
   updatedAt: string
 }

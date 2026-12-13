@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { X, Minus, Plus, ShoppingCart } from 'lucide-react'
-import { useCart } from '@/context/CartContext'
+import { cartLineKey, useCart } from '@/context/CartContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { CartItemThumb } from './CartItemThumb'
 
@@ -96,7 +96,7 @@ export function CartDrawer() {
                 const lineTotal = item.offerPrice * item.quantity
                 return (
                   <li
-                    key={item.serviceId}
+                    key={cartLineKey(item)}
                     className="flex hover:bg-slate-100 dark:hover:bg-neutral-800 transition gap-3 rounded-xl border border-gray-200 dark:border-neutral-700 bg-slate-50/50 dark:bg-neutral-800/50 p-3"
                   >
                     <CartItemThumb name={name} imgUrl={item.imgUrl} />
@@ -107,7 +107,7 @@ export function CartDrawer() {
                         </p>
                         <button
                           type="button"
-                          onClick={() => removeItem(item.serviceId)}
+                          onClick={() => removeItem(cartLineKey(item))}
                           className="shrink-0 rounded p-1 text-slate-400 hover:bg-gray-200 dark:hover:bg-neutral-800 hover:text-red-600 dark:hover:text-red-400 transition"
                           aria-label={t('remove')}
                         >
@@ -118,7 +118,7 @@ export function CartDrawer() {
                         <div className="inline-flex items-center rounded-lg border border-gray-200 dark:border-neutral-600 bg-white dark:bg-neutral-900">
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.serviceId, item.quantity - 1)}
+                            onClick={() => updateQuantity(cartLineKey(item), item.quantity - 1)}
                             className="flex h-8 w-8 items-center justify-center text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800 rounded-l-lg transition"
                             aria-label="Decrease quantity"
                           >
@@ -132,7 +132,7 @@ export function CartDrawer() {
                           </span>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.serviceId, item.quantity + 1)}
+                            onClick={() => updateQuantity(cartLineKey(item), item.quantity + 1)}
                             className="flex h-8 w-8 items-center justify-center text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800 rounded-r-lg transition"
                             aria-label="Increase quantity"
                           >

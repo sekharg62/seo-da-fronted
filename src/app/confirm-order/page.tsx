@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Copy, Check, CheckCircle, Download, MessageCircle, Minus, Phone, Plus, PackageSearch, ShoppingCart, Trash2 } from 'lucide-react'
 import { useLanguage } from '@/context/LanguageContext'
-import { useCart } from '@/context/CartContext'
+import { cartLineKey, useCart } from '@/context/CartContext'
 import { createOrder, type OrderDto } from '@/services/orderService'
 import { apiClient } from '@/services/apiClient'
 import { siteConfig, formatWhatsappLocalFromDigits } from '@/siteConfig'
@@ -60,7 +60,7 @@ function CopyButton({ text, copyLabel, copiedLabel }: { text: string; copyLabel:
 
 export default function ConfirmOrderPage() {
   const { t, language } = useLanguage()
-  const { items, totalAmount, totalItems, removeItem, updatePriceType, updateQuantity, hydrated } = useCart()
+  const { items, totalAmount, totalItems, removeItem, updateQuantity, hydrated } = useCart()
 
   const [form, setForm] = useState({
     fullName: '',
@@ -135,6 +135,10 @@ export default function ConfirmOrderPage() {
           serviceName: i.nameEn,
           quantity: i.quantity,
           price: i.offerPrice,
+          // What was picked on the product page; the API checks the price against this plan
+          accountType: i.priceType ?? 'shared',
+          deviceType: i.deviceType ?? '',
+          months: i.months,
         })),
         totalPrice: finalTotal,
         paymentMethod: form.paymentMethod,
@@ -158,7 +162,7 @@ export default function ConfirmOrderPage() {
         total: Number(order.totalPrice),
       })
       // Clear the cart
-      items.forEach((i) => removeItem(i.serviceId))
+      items.forEach((i) => removeItem(cartLineKey(i)))
       setOrderData(order)
       setOrderId(order.id)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -581,7 +585,7 @@ export default function ConfirmOrderPage() {
                 const lineTotal = item.offerPrice * item.quantity
                 return (
                   <li
-                    key={item.serviceId}
+                    key={cartLineKey(item)}
                     className="text-sm rounded-xl border border-gray-200 dark:border-neutral-700 bg-slate-50/60 dark:bg-neutral-800/40 p-3"
                   >
                     <div className="flex items-start gap-3">
@@ -597,53 +601,24 @@ export default function ConfirmOrderPage() {
                           <p className="font-medium text-slate-800 dark:text-neutral-100 line-clamp-2">{name}</p>
                           <button
                             type="button"
-                            onClick={() => removeItem(item.serviceId)}
+                            onClick={() => removeItem(cartLineKey(item))}
                             className="shrink-0 rounded p-1 text-slate-400 hover:bg-gray-200 dark:hover:bg-neutral-800 hover:text-red-600 dark:hover:text-red-400 transition"
                             aria-label={t('remove')}
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
-                        {(Number(item.sharedPrice) > 0 || Number(item.personalPrice) > 0) && (
-                          <div className="mt-1 inline-flex rounded-full border border-gray-200 dark:border-neutral-700 bg-white/60 dark:bg-neutral-800/40 p-1">
-                            {Number(item.sharedPrice) > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => updatePriceType(item.serviceId, 'shared')}
-                                className={`px-2.5 py-1 text-xs font-medium rounded-full transition ${(item.priceType ?? 'shared') === 'shared'
-                                  ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                                  : 'text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800'
-                                  }`}
-                              >
-                                Shared
-                              </button>
-                            )}
-                            {Number(item.personalPrice) > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => updatePriceType(item.serviceId, 'personal')}
-                                className={`px-2.5 py-1 text-xs font-medium rounded-full transition ${(item.priceType ?? 'shared') === 'personal'
-                                  ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                                  : 'text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800'
-                                  }`}
-                              >
-                                Personal
-                              </button>
-                            )}
-                          </div>
-                        )}
-                        {(Number(item.sharedPrice) > 0 || Number(item.personalPrice) > 0) && (
-                          <p className="mt-1 text-xs text-gray-500 dark:text-neutral-400">
-                            {Number(item.sharedPrice) > 0 && `Shared: ${CURRENCY}${Number(item.sharedPrice).toFixed(0)}`}
-                            {Number(item.sharedPrice) > 0 && Number(item.personalPrice) > 0 && ' · '}
-                            {Number(item.personalPrice) > 0 && `Personal: ${CURRENCY}${Number(item.personalPrice).toFixed(0)}`}
-                          </p>
-                        )}
+                        {/* Plan picked on the product page (change it there) */}
+                        <p className="mt-1 inline-flex rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                          {(item.priceType ?? 'shared') === 'personal'
+                            ? language === 'bn' ? 'পার্সোনাল' : 'Personal'
+                            : language === 'bn' ? 'শেয়ার্ড' : 'Shared'}
+                        </p>
                         <div className="mt-2 flex items-center justify-between gap-2">
                           <div className="inline-flex items-center rounded-lg border border-slate-300 dark:border-neutral-600 bg-white dark:bg-neutral-900">
                             <button
                               type="button"
-                              onClick={() => updateQuantity(item.serviceId, item.quantity - 1)}
+                              onClick={() => updateQuantity(cartLineKey(item), item.quantity - 1)}
                               className="flex h-7 w-7 items-center justify-center text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800 rounded-l-lg transition"
                               aria-label="Decrease quantity"
                             >
@@ -654,7 +629,7 @@ export default function ConfirmOrderPage() {
                             </span>
                             <button
                               type="button"
-                              onClick={() => updateQuantity(item.serviceId, Math.min(99, item.quantity + 1))}
+                              onClick={() => updateQuantity(cartLineKey(item), Math.min(99, item.quantity + 1))}
                               className="flex h-7 w-7 items-center justify-center text-slate-600 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-neutral-800 rounded-r-lg transition"
                               aria-label="Increase quantity"
                             >

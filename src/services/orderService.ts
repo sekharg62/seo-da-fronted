@@ -67,6 +67,10 @@ export type CreateOrderPayload = {
     serviceName: string
     quantity: number
     price: number
+    /** Plan picked on the product page (older carts may not have months) */
+    accountType?: 'shared' | 'personal'
+    deviceType?: string
+    months?: number
   }>
   totalPrice: number
   paymentMethod: string
