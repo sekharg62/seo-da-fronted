@@ -40,6 +40,8 @@ export type ServiceDto = {
   rating?: number | string | null
   /** Total number of ratings */
   ratingCount?: number
+  /** "Product facts" rows set in admin (only in the product detail response); null = hidden */
+  productFacts?: Array<{ key: string; value: string; keyBn?: string; valueBn?: string }> | null
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '';

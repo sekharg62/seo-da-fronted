@@ -23,6 +23,7 @@ import type { ServicePlanDto } from '@/services/servicePlanService'
 import type { ServiceDetailDto } from '@/lib/catalog'
 import { ServiceImage } from '@/components/ServiceImage'
 import { Breadcrumb } from '@/components/Breadcrumb'
+import { ProductFacts, productFactsOf } from '@/components/ProductFacts'
 import { serviceDetails, serviceSummary } from '@/lib/serviceText'
 
 const CURRENCY = '৳'
@@ -63,6 +64,7 @@ const TEXT = {
     ],
     weAccept: 'We accept',
     details: 'Product details',
+    facts: 'Product information',
     howToBuy: 'How to buy',
     steps: [
       'Choose your account type and duration, then tap Buy Now.',
@@ -104,6 +106,7 @@ const TEXT = {
     ],
     weAccept: 'পেমেন্ট মাধ্যম',
     details: 'পণ্যের বিবরণ',
+    facts: 'পণ্যের তথ্য',
     howToBuy: 'কীভাবে কিনবেন',
     steps: [
       'অ্যাকাউন্টের ধরন ও মেয়াদ বেছে নিয়ে "এখনই কিনুন" চাপুন।',
@@ -252,6 +255,7 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
   const description = detailsHtml ? serviceDetails(service) : ''
   const shortDescription = serviceSummary(service)
   const paymentLogos = Object.entries(siteConfig.checkoutPayment)
+  const facts = productFactsOf(service.productFacts)
 
   return (
     <div className="mx-auto w-full max-w-[96rem] px-4 sm:px-6 py-6 md:py-10">
@@ -521,8 +525,20 @@ export default function ProductDetailClient({ service, detailsHtml = '' }: { ser
         </div>
       </div>
 
+      {/* ── Product facts (set per product in admin) ─────────── */}
+      {facts.length > 0 && (
+        <div className="mt-10">
+          <ProductFacts
+            facts={facts}
+            language={language === 'bn' ? 'bn' : 'en'}
+            validityOverride={selectedPlan ? durationLabel(selectedPlan.months) : undefined}
+            title={tx.facts}
+          />
+        </div>
+      )}
+
       {/* ── Trust badges ──────────────────────────────────────── */}
-      <ul className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ul className={`${facts.length > 0 ? 'mt-6' : 'mt-10'} grid grid-cols-2 gap-3 lg:grid-cols-4`}>
         {tx.trust.map((item, i) => {
           const Icon = TRUST_ICONS[i] ?? Check
           return (
